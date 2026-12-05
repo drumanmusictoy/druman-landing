@@ -2,67 +2,625 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <!--
+      DRUMAN — Landing v1.1.3 (v1.1.2 + D en el pecho, pieza central en la espalda, armadura, sin tirante diagonal, sin opción de demo en el formulario, 2026-12-04)
+      Basada en la versión live de 2026-11-24. Cambios en CAMBIOS-SEMANA-1.md
+      Para desplegar: sube TODA esta carpeta a Netlify (ver README-DESPLIEGUE.md).
+    -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Druman: ¡Tu Cuerpo es Música!</title>
+    <title>Druman: ¡Tu Cuerpo es Música! | Juguete musical vestible para niños</title>
+    <meta name="description" content="Druman es un juguete musical vestible para niños: te lo pones, golpeas los pads con las baquetas y suenas mientras te mueves. Sin pantallas. Prototipo en validación y reconstrucción — aún no está a la venta. Ayúdanos a probarlo.">
+    <link rel="canonical" href="https://druman.netlify.app/">
+    <meta name="theme-color" content="#ff3300">
+    <!-- Favicon (nuevo en v1.1) -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="icon" type="image/png" href="./src/images/LOGO-TRANSPARENTE.png">
+    <!-- Open Graph / compartir por WhatsApp, Instagram, etc. (nuevo en v1.1) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Druman">
+    <meta property="og:url" content="https://druman.netlify.app/">
+    <meta property="og:title" content="Druman: ¡Tu Cuerpo es Música!">
+    <meta property="og:description" content="Un juguete musical vestible para niños: te lo pones, golpeas los pads con las baquetas y suenas mientras te mueves. Prototipo en validación — aún no está a la venta.">
+    <meta property="og:image" content="https://druman.netlify.app/src/images/drumanpad_slider.webp">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="900">
+    <meta property="og:image:alt" content="Pad musical redondo de Druman con luz verde, baqueta y placa electrónica">
+    <meta property="og:locale" content="es_CO">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Druman: ¡Tu Cuerpo es Música!">
+    <meta name="twitter:description" content="Un juguete musical vestible para niños: te lo pones, golpeas los pads con las baquetas y suenas mientras te mueves. Prototipo en validación — aún no está a la venta.">
+    <meta name="twitter:image" content="https://druman.netlify.app/src/images/drumanpad_slider.webp">
+    <!-- Datos estructurados: solo lo verificable, sin ventas ni clientes inventados -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Druman",
+      "url": "https://druman.netlify.app/",
+      "description": "Juguete musical electrónico vestible para niños, en desarrollo desde 2017 en Medellín, Colombia. Prototipo en validación, aún no está a la venta.",
+      "sameAs": ["https://www.instagram.com/drumaniomust/", "https://www.youtube.com/@Druman_IoMusT"]
+    }
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./src/output.css">
+    <style>
+      /* Estilos nuevos v1.1 — output.css es Tailwind compilado y no trae estas clases */
+      .badge-estado{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:.95rem;line-height:1.4;padding:.45rem 1rem;border-radius:9999px;margin-bottom:1rem}
+      .slider-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;background:rgba(0,0,0,.55);color:#fff;border:0;width:2.5rem;height:2.5rem;border-radius:9999px;font-size:1.1rem;line-height:1;cursor:pointer}
+      .slider-btn.prev{left:.6rem}.slider-btn.next{right:.6rem}
+      .slider-dots{display:flex;gap:.5rem;justify-content:center;margin-top:.7rem}
+      .slider-dot{width:.7rem;height:.7rem;border-radius:9999px;border:0;background:rgba(255,255,255,.55);cursor:pointer;padding:0}
+      .slider-dot.is-active{background:#fff}
+      .slider-pause{margin-top:.6rem;background:transparent;border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:9999px;padding:.35rem 1rem;font-weight:600;cursor:pointer}
+      .form-input,.form-select{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:.75rem;padding:.8rem 1rem;font-size:1rem;line-height:1.5;background:#fff;color:#000}
+      .form-input:focus,.form-select:focus{outline:3px solid rgba(255,51,0,.35);border-color:#ff3300}
+      .form-label{display:block;font-weight:700;margin-bottom:.4rem;text-align:left}
+      .form-field{margin-bottom:1.1rem;text-align:left}
+      .form-check{display:flex;gap:.6rem;align-items:flex-start;text-align:left;font-size:.98rem;line-height:1.5}
+      .tally-wrap{background:#fff;border-radius:1.5rem;padding:1rem;overflow:hidden}
+      .nota-privacidad{font-size:.95rem;line-height:1.5;opacity:.9}
+    </style>
+    <style>
+/* Hero interactivo Druman v1.1.1 — CSS con alcance .druman-hero, no toca el resto de la landing */
+.druman-hero button, .druman-hero [role="button"], .druman-hero select, .druman-hero summary, .druman-hero input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      .druman-hero{
+        --bg:#FBF5E9;
+        --bg-soft:#FFFDF7;
+        --ink:#1D1B2E;
+        --ink-soft:#55516E;
+        --card:#FFFFFF;
+        --line:#EADFC8;
+        --coral:#FF3300;
+        --coral-dark:#CC2900;
+        --blue:#2456E6;
+        --blue-deep:#1E3A8A;
+        --amber:#FFB020;
+        --teal:#0FA3A3;
+        --stage:#131322;
+        --stage-2:#1B1B30;
+        --stage-line:#2C2C4A;
+        --stage-ink:#F4F1E8;
+        --stage-soft:#A7A4C4;
+        --shadow:0 18px 44px rgba(29,27,46,.14);
+        --radius-lg:26px;
+      }
+      
+      .druman-hero *{ box-sizing:border-box; }
+      
+      .druman-hero{
+        margin:0;
+        font-family:"Nunito", system-ui, -apple-system, sans-serif;
+        background:var(--bg);
+        color:var(--ink);
+        -webkit-font-smoothing:antialiased;
+      }
+      .druman-hero h1, .druman-hero h2, .druman-hero .display{ font-family:"Baloo 2","Nunito",sans-serif; }
+      .druman-hero button{ font-family:inherit; cursor:pointer; }
+      .druman-hero :focus-visible{ outline:3px solid var(--amber); outline-offset:2px; border-radius:8px; }
+
+      .druman-hero .hero{
+        max-width:1240px;
+        margin:0 auto;
+        padding:clamp(18px,4vw,44px) clamp(16px,4vw,40px) clamp(28px,5vw,52px);
+      }
+      .druman-hero .hero-grid{
+        display:grid;
+        grid-template-columns:1fr 1.08fr;
+        gap:clamp(24px,4vw,52px);
+        align-items:center;
+      }
+
+      .druman-hero /* ---------- Copy column ---------- */
+      .badge{
+        display:inline-flex; align-items:center; gap:8px;
+        background:var(--card); border:1.5px solid var(--line);
+        color:var(--ink-soft);
+        font-weight:800; font-size:.82rem;
+        padding:8px 14px; border-radius:999px;
+        box-shadow:0 4px 14px rgba(29,27,46,.06);
+      }
+      .druman-hero .badge .dot{ width:9px; height:9px; border-radius:50%; background:var(--amber); flex:none;
+        animation:blink 2.2s ease-in-out infinite; }
+      @keyframes blink{ 0%,100%{ transform:scale(1); opacity:1;} 50%{ transform:scale(.72); opacity:.55;} }
+
+      .druman-hero h1{
+        font-size:clamp(2.7rem,6.2vw,4.4rem);
+        line-height:.98; font-weight:800;
+        margin:20px 0 0; letter-spacing:-.01em;
+      }
+      .druman-hero h1 .hl{ color:var(--coral); position:relative; white-space:nowrap; }
+      .druman-hero .brandline{
+        margin:14px 0 0; font-weight:800; font-size:1rem; color:var(--blue);
+        letter-spacing:.14em; text-transform:uppercase;
+      }
+      @media (prefers-color-scheme: dark){ .druman-hero .brandline{ color:#8FB0FF; } }
+      .druman-hero .lede{
+        margin:16px 0 0; font-size:clamp(1.05rem,1.6vw,1.22rem);
+        line-height:1.55; color:var(--ink-soft); font-weight:600; max-width:34rem;
+      }
+      .druman-hero .lede strong{ color:var(--ink); }
+
+      .druman-hero .traits{ list-style:none; margin:26px 0 0; padding:0; display:grid; gap:12px; }
+      .druman-hero .traits li{ display:flex; gap:12px; align-items:flex-start; font-weight:700; font-size:1rem; line-height:1.4; }
+      .druman-hero .traits .ic{
+        flex:none; width:38px; height:38px; border-radius:12px;
+        display:grid; place-items:center; color:#fff;
+      }
+      .druman-hero .traits .ic svg{ width:21px; height:21px; }
+      .druman-hero .ic-coral{ background:var(--coral); } .druman-hero .ic-blue{ background:var(--blue); } .druman-hero .ic-teal{ background:var(--teal); }
+      .druman-hero .traits small{ display:block; font-weight:600; color:var(--ink-soft); font-size:.9rem; }
+
+      .druman-hero .cta-row{ display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+      .druman-hero .btn{
+        display:inline-flex; align-items:center; gap:9px;
+        border:none; border-radius:16px; padding:13px 22px; min-height:52px;
+        font-weight:800; font-size:1rem; text-decoration:none;
+        transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+      }
+      .druman-hero .btn svg{ width:19px; height:19px; flex:none; }
+      .druman-hero .btn:active{ transform:scale(.97); }
+      .druman-hero .btn-primary{ background:var(--coral); color:#fff; box-shadow:0 10px 24px rgba(255,75,51,.35); }
+      .druman-hero .btn-primary:hover{ background:var(--coral-dark); }
+      .druman-hero .btn-ghost{ background:var(--card); color:var(--ink); border:1.5px solid var(--line); }
+      .druman-hero .btn-ghost:hover{ border-color:var(--ink-soft); }
+      .druman-hero .hint{ margin-top:16px; font-size:.9rem; font-weight:600; color:var(--ink-soft); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .druman-hero .hint kbd{
+        font-family:inherit; font-weight:800; font-size:.78rem;
+        background:var(--card); border:1.5px solid var(--line); border-bottom-width:3px;
+        border-radius:7px; padding:2px 7px; color:var(--ink);
+      }
+
+      .druman-hero /* ---------- Stage ---------- */
+      .stage{
+        background:
+          radial-gradient(560px 300px at 85% -10%, rgba(36,86,230,.28), transparent 60%),
+          radial-gradient(480px 320px at -10% 110%, rgba(255,75,51,.20), transparent 60%),
+          var(--stage);
+        border-radius:var(--radius-lg);
+        color:var(--stage-ink);
+        box-shadow:var(--shadow);
+        padding:clamp(16px,2.6vw,26px);
+        position:relative; overflow:hidden;
+      }
+      .druman-hero .stage::before{
+        content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+        background-image:radial-gradient(rgba(255,255,255,.13) 1.2px, transparent 1.3px);
+        background-size:22px 22px;
+        mask-image:linear-gradient(to bottom, black, transparent 55%);
+        -webkit-mask-image:linear-gradient(to bottom, black, transparent 55%);
+      }
+      .druman-hero .stage-head{ position:relative; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .druman-hero .stage-title{ font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.28rem; line-height:1.15; margin:0; }
+      .druman-hero .stage-sub{ margin:3px 0 0; color:var(--stage-soft); font-weight:600; font-size:.9rem; }
+      .druman-hero .sound-state{
+        display:inline-flex; align-items:center; gap:8px; flex:none;
+        background:var(--stage-2); border:1.5px solid var(--stage-line);
+        border-radius:999px; padding:7px 13px; font-size:.8rem; font-weight:800; color:var(--stage-soft);
+      }
+      .druman-hero .sound-state .dot{ width:8px; height:8px; border-radius:50%; background:#6B688C; }
+      .druman-hero .sound-state.on{ color:#BFF3D9; } .druman-hero .sound-state.on .dot{ background:#2ECC71; box-shadow:0 0 10px #2ECC71; }
+
+      .druman-hero .figure-wrap{ position:relative; margin:6px auto 0; max-width:430px; }
+      .druman-hero .figure-wrap svg{ display:block; width:100%; height:auto; }
+      .druman-hero .bob{ animation:bob 2.6s ease-in-out infinite; transform-origin:50% 90%; }
+      @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-6px);} }
+
+      .druman-hero .pad{ cursor:pointer; -webkit-tap-highlight-color:transparent; }
+      .druman-hero .pad .pad-body{ transition:transform .12s ease; transform-box:fill-box; transform-origin:center; }
+      .druman-hero .pad.hit .pad-body{ transform:scale(1.22); }
+      .druman-hero .pad.hintpulse .pad-ring{ animation:ringpulse 1.1s ease-out infinite; }
+      @keyframes ringpulse{ 0%{ opacity:.9; } 100%{ opacity:0; } }
+      .druman-hero .pad:focus-visible{ outline:none; }
+      .druman-hero .pad:focus-visible .pad-ring{ stroke:var(--amber); stroke-width:3; opacity:1; }
+      .druman-hero .ripple{ pointer-events:none; }
+      .druman-hero .chest{ cursor:pointer; }
+      .druman-hero .chest.shake{ animation:shake .45s ease; transform-box:fill-box; transform-origin:center; }
+      @keyframes shake{ 0%,100%{ transform:translateX(0);} 20%{ transform:translateX(-4px);} 40%{ transform:translateX(4px);} 60%{ transform:translateX(-3px);} 80%{ transform:translateX(3px);} }
+      .druman-hero .chest-led{ animation:blink 1.8s ease-in-out infinite; }
+      .druman-hero .stick{ transform-box:fill-box; }
+      .druman-hero .stick-l{ transform-origin:88% 12%; } .druman-hero .stick-r{ transform-origin:12% 12%; }
+      .druman-hero .stick.strike-l{ animation:strikeL .22s ease; } .druman-hero .stick.strike-r{ animation:strikeR .22s ease; }
+      @keyframes strikeL{ 0%{ transform:rotate(0);} 35%{ transform:rotate(-17deg);} 100%{ transform:rotate(0);} }
+      @keyframes strikeR{ 0%{ transform:rotate(0);} 35%{ transform:rotate(17deg);} 100%{ transform:rotate(0);} }
+
+      .druman-hero .float-note{
+        position:absolute; z-index:5; pointer-events:none;
+        font-family:"Baloo 2",sans-serif; font-weight:800;
+        animation:floatup 1s ease-out forwards; text-shadow:0 2px 10px rgba(0,0,0,.45);
+      }
+      @keyframes floatup{
+        0%{ transform:translate(-50%,-50%) scale(.6) rotate(-8deg); opacity:0; }
+        15%{ opacity:1; }
+        100%{ transform:translate(-50%,-190%) scale(1.25) rotate(10deg); opacity:0; }
+      }
+
+      .druman-hero .now{
+        position:relative; display:flex; align-items:center; gap:14px;
+        background:var(--stage-2); border:1.5px solid var(--stage-line);
+        border-radius:18px; padding:12px 16px; margin-top:4px;
+      }
+      .druman-hero .now-note{
+        font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.9rem; line-height:1;
+        min-width:86px; text-align:center; color:#fff;
+      }
+      .druman-hero .now-meta{ min-width:0; }
+      .druman-hero .now-pad{ font-weight:800; font-size:.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .druman-hero .now-msg{ color:var(--stage-soft); font-weight:600; font-size:.87rem; line-height:1.35; }
+      .druman-hero #wave{ margin-left:auto; flex:none; width:118px; height:44px; }
+
+      .druman-hero .beat-dots{ display:none; align-items:center; gap:7px; margin-left:2px; }
+      .druman-hero .beat-dots.show{ display:inline-flex; }
+      .druman-hero .beat-dots i{ width:9px; height:9px; border-radius:50%; background:#3A3A5E; transition:background .1s, transform .1s; }
+      .druman-hero .beat-dots i.on{ background:var(--amber); transform:scale(1.35); }
+
+      .druman-hero .game-progress{ display:none; gap:7px; align-items:center; margin-top:10px; position:relative; }
+      .druman-hero .game-progress.show{ display:flex; }
+      .druman-hero .game-progress span{ font-size:.82rem; font-weight:800; color:var(--stage-soft); margin-right:2px; }
+      .druman-hero .game-progress i{ width:13px; height:13px; border-radius:50%; border:2px solid #4A4A72; background:transparent; }
+      .druman-hero .game-progress i.done{ background:#2ECC71; border-color:#2ECC71; }
+      .druman-hero .game-progress i.next{ border-color:var(--amber); }
+
+      .druman-hero .controls{ position:relative; display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+      .druman-hero .ctl{
+        display:inline-flex; align-items:center; gap:8px;
+        background:var(--stage-2); color:var(--stage-ink);
+        border:1.5px solid var(--stage-line); border-radius:13px;
+        padding:10px 15px; min-height:46px; font-weight:800; font-size:.92rem;
+        transition:border-color .15s, background .15s, transform .1s;
+      }
+      .druman-hero .ctl svg{ width:17px; height:17px; flex:none; }
+      .druman-hero .ctl:hover{ border-color:#55557F; }
+      .druman-hero .ctl:active{ transform:scale(.97); }
+      .druman-hero .ctl.active{ background:var(--blue); border-color:var(--blue); color:#fff; }
+      .druman-hero .ctl.active-amber{ background:var(--amber); border-color:var(--amber); color:#231900; }
+      .druman-hero .vol{ display:inline-flex; align-items:center; gap:9px; margin-left:auto; color:var(--stage-soft); font-weight:800; font-size:.85rem; }
+      .druman-hero .vol input[type="range"]{ width:104px; accent-color:var(--coral); min-height:36px; }
+      .druman-hero .stage-note{ position:relative; margin:12px 2px 0; font-size:.85rem; font-weight:600; color:var(--stage-soft); line-height:1.45; }
+      .druman-hero .stage-note strong{ color:var(--stage-ink); }
+
+      .druman-hero /* ---------- Steps strip ---------- */
+      .steps{
+        margin-top:clamp(26px,4vw,44px);
+        display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+      }
+      .druman-hero .step{
+        background:var(--card); border:1.5px solid var(--line); border-radius:20px;
+        padding:18px 20px; display:flex; gap:14px; align-items:flex-start;
+      }
+      .druman-hero .step .num{
+        flex:none; width:34px; height:34px; border-radius:50%;
+        display:grid; place-items:center; color:#fff; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:1.05rem;
+      }
+      .druman-hero .step h2{ margin:1px 0 4px; font-size:1.05rem; font-weight:800; }
+      .druman-hero .step p{ margin:0; color:var(--ink-soft); font-weight:600; font-size:.92rem; line-height:1.45; }
+      .druman-hero .foot{ margin-top:26px; text-align:center; color:var(--ink-soft); font-weight:600; font-size:.88rem; }
+
+      @media (max-width: 560px){
+        .druman-hero #wave{ display:none; }
+        .druman-hero .now-pad{ white-space:normal; }
+        .druman-hero .now-note{ min-width:64px; font-size:1.55rem; }
+      }
+      @media (max-width: 920px){
+        .druman-hero .hero-grid{ grid-template-columns:1fr; }
+        .druman-hero .figure-wrap{ max-width:380px; }
+        .druman-hero .steps{ grid-template-columns:1fr; }
+        .druman-hero .vol{ margin-left:0; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .druman-hero .bob, .druman-hero .badge .dot, .druman-hero .chest-led{ animation:none !important; }
+        
+        .druman-hero .float-note{ animation-duration:.01s; }
+      }
+    
+    </style>
 </head>
 <body class="antialiased font-inter">
 
     <header class="bg-white shadow-sm py-4 px-6 md:px-12 flex justify-center items-center rounded-b-3xl">
         <div class="flex items-center space-x-4">
-            <img src="./src/images/LOGO-TRANSPARENTE.png" alt="Druman Logo" class="w-56 md:w-80 lg:w-96 h-auto">
+            <img src="./src/images/LOGO-TRANSPARENTE.png" alt="Druman — logotipo" class="w-56 md:w-80 lg:w-96 h-auto" width="842" height="238" fetchpriority="high">
         </div>
     </header>
+    <nav aria-label="Secciones" style="text-align:center;padding:.7rem 1rem;font-weight:700">
+        <a href="#vaca-purpura" style="margin:0 .7rem">Druman en acción</a>
+        <a href="#beneficios" style="margin:0 .7rem">Beneficios</a>
+        <a href="#probar" style="margin:0 .7rem">Quiero probarlo</a>
+        <a href="#encuesta" style="margin:0 .7rem">Encuesta</a>
+    </nav>
 
     <main class="container mx-auto px-4 py-4">
 
-        <section class="text-center mb-8 bg-gradient-to-br from-druman-primary to-druman-dark-grey p-8 md:p-12 rounded-3xl shadow-xl">
-            <h1 class="text-3xl md:text-4xl font-sans font-extrabold text-white leading-tight mb-4">
-                ¡Despierta al superhéroe musical que hay en ti!
-            </h1>
-            <div class="media-placeholder video w-full max-w-4xl aspect-video mx-auto mb-8 rounded-3xl shadow-lg slider-container">
-                <div class="slider-track">
-                    <div class="slide"><img src="./src/images/heroe_slider.png" alt="Animación 1" class="w-full h-full object-cover"></div>
-                    <div class="slide"><img src="./src/images/drumanpad_slider.png" alt="Animación 2" class="w-full h-full object-cover"></div>                    
-                </div>
+        <!-- Hero interactivo v1.1.1: reemplaza el slider de 2 imágenes. Pads solo en brazos y piernas; el pecho no suena. -->
+        <section class="druman-hero" id="hero-interactivo" aria-label="Hero interactivo Druman">
+          <div class="hero">
+
+      <div class="hero-grid">
+        <!-- ===== Copy ===== -->
+        <section aria-labelledby="titulo">
+          <span class="badge"><span class="dot" aria-hidden="true"></span> Prototipo en reconstrucción · Aún no está a la venta</span>
+          <p class="brandline">Druman</p>
+          <h1 id="titulo">Tu cuerpo es <span class="hl">música</span></h1>
+          <p class="lede">Druman es una <strong>armadura musical que se lleva puesta</strong>. Con las baquetas en la mano, cada golpe sobre los pads de tus brazos y piernas se convierte en <strong>sonido y luz</strong>: tocas, te mueves y el ritmo nace de ti.</p>
+
+          <ul class="traits">
+            <li>
+              <span class="ic ic-coral" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18 18 6"/><circle cx="18.5" cy="5.5" r="2.4" fill="currentColor" stroke="none"/><path d="M4 20c2-1 3-2 3.4-3.6"/></svg></span>
+              <span>Se toca golpeando los pads con las baquetas<small>No basta con moverse: la música nace de cada golpe.</small></span>
+            </li>
+            <li>
+              <span class="ic ic-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
+              <span>Pads en brazos y piernas, la D al frente<small>En el pecho va la D de Druman: ahí no se toca. La pieza central va en la espalda.</small></span>
+            </li>
+            <li>
+              <span class="ic ic-teal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11.5"/><circle cx="6.5" cy="18" r="2.8"/><circle cx="16.5" cy="15.5" r="2.8"/></svg></span>
+              <span>Cada pad, un sonido distinto<small>Ocho notas que combinan bien entre sí.</small></span>
+            </li>
+          </ul>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#instrumento" id="cta-play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              Tocar ahora
+            </a>
+            <button class="btn btn-ghost" type="button" id="cta-demo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+              Escuchar una demo
+            </button>
+          </div>
+          <p class="hint">También puedes usar el teclado:
+            <span><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd></span>
+          </p>
+        </section>
+
+        <!-- ===== Interactive stage ===== -->
+        <section class="stage" id="instrumento" aria-label="Instrumento interactivo Druman">
+          <div class="stage-head">
+            <div>
+              <p class="stage-title">Pruébalo: golpea los pads</p>
+              <p class="stage-sub">Toca, haz clic o usa las teclas. El sonido se activa con tu primer golpe.</p>
             </div>
-            <p class="text-2xl md:text-3xl font-bold text-white mb-8">
-                ¡Bienvenido a <span class="font-sans">Druman</span>!
-            </p>
-            <p class="text-lg md:text-xl text-white opacity-90 max-w-3xl mx-auto">
-                Somos el juguete musical electrónico vestible que invita a los niños a ser los protagonistas de su propia banda sonora, a convertirse en superhéroes del ritmo y el movimiento.
-            </p>
+            <span class="sound-state" id="sound-state"><span class="dot" aria-hidden="true"></span><span id="sound-state-txt">Sonido en espera</span></span>
+          </div>
+
+          <div class="figure-wrap" id="figure-wrap">
+            <svg viewBox="0 0 440 600" role="group" aria-label="Figura con la armadura Druman y pads en brazos y piernas" id="figure">
+              <ellipse cx="220" cy="566" rx="128" ry="15" fill="#000" opacity=".35"/>
+              <g class="bob" id="body-bob">
+                <!-- Legs -->
+                <path d="M182 356 L186 512" stroke="#F0A878" stroke-width="30" stroke-linecap="round"/>
+                <path d="M258 356 L254 512" stroke="#F0A878" stroke-width="30" stroke-linecap="round"/>
+                <!-- Shorts -->
+                <path d="M168 292 h104 l8 74 a10 10 0 0 1-10 11 h-32 a10 10 0 0 1-10-9 l-3-38 -10 0 -3 38 a10 10 0 0 1-10 9 h-32 a10 10 0 0 1-10-11 z" fill="#2B3A67"/>
+                <!-- Shoes -->
+                <path d="M160 512 h52 a10 10 0 0 1 10 10 v12 a10 10 0 0 1-10 10 h-52 a8 8 0 0 1-8-8 v-16 a8 8 0 0 1 8-8z" fill="#2456E6"/>
+                <path d="M228 512 h52 a8 8 0 0 1 8 8 v16 a8 8 0 0 1-8 8 h-52 a10 10 0 0 1-10-10 v-12 a10 10 0 0 1 10-10z" fill="#2456E6"/>
+                <path d="M152 536 h70 M218 536 h70" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+                <!-- Arms: sleeves + skin -->
+                <path d="M172 196 L132 258" stroke="#0FA3A3" stroke-width="34" stroke-linecap="round"/>
+                <path d="M132 258 L106 322" stroke="#F0A878" stroke-width="27" stroke-linecap="round"/>
+                <path d="M268 196 L308 258" stroke="#0FA3A3" stroke-width="34" stroke-linecap="round"/>
+                <path d="M308 258 L334 322" stroke="#F0A878" stroke-width="27" stroke-linecap="round"/>
+                <!-- Torso / shirt -->
+                <path d="M172 178 q48 -20 96 0 l10 122 a12 12 0 0 1-12 13 h-92 a12 12 0 0 1-12-13 z" fill="#0FA3A3"/>
+                <rect x="160" y="288" width="120" height="17" rx="8" fill="#1E3A8A"/>
+                <rect x="207" y="285" width="26" height="23" rx="5" fill="#FFB020"/>
+                <!-- D de Druman en el pecho (NOT a pad). La pieza central va en la espalda. -->
+                <g class="chest" id="chest" role="button" tabindex="0" aria-label="La D de Druman en el pecho. No es un pad: no produce sonido. La pieza central va en la espalda.">
+                  <circle cx="220" cy="239" r="34" fill="#FF3300" stroke="#FFFFFF" stroke-width="4"/>
+                  <text x="220" y="256" text-anchor="middle" font-size="44" font-weight="800" fill="#FFFFFF" font-family="Baloo 2,Nunito,sans-serif">D</text>
+                </g>
+                <!-- Head -->
+                <circle cx="176" cy="98" r="9" fill="#F0A878"/><circle cx="264" cy="98" r="9" fill="#F0A878"/>
+                <circle cx="220" cy="94" r="47" fill="#F6BC8E"/>
+                <path d="M173 92 a47 47 0 0 1 30-42 l6 12 12-16 8 12 14-10 a47 47 0 0 1 24 44 l-4 14 q-6-20-20-24 l4-12 q-24 6-44-2 q-18 4-24 22 l-4-12z" fill="#2B2440"/>
+                <circle cx="203" cy="98" r="4.4" fill="#2B2440"/><circle cx="237" cy="98" r="4.4" fill="#2B2440"/>
+                <path d="M204 116 q16 12 32 0" fill="none" stroke="#2B2440" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="186" cy="110" r="6" fill="#FF8A75" opacity=".55"/><circle cx="254" cy="110" r="6" fill="#FF8A75" opacity=".55"/>
+                <!-- Hands + drumsticks -->
+                <g class="stick stick-l" id="stick-l">
+                  <path d="M104 330 L58 392" stroke="#E8B06A" stroke-width="8" stroke-linecap="round"/>
+                  <circle cx="55" cy="396" r="8.5" fill="#FFF3D6"/>
+                </g>
+                <g class="stick stick-r" id="stick-r">
+                  <path d="M336 330 L382 392" stroke="#E8B06A" stroke-width="8" stroke-linecap="round"/>
+                  <circle cx="385" cy="396" r="8.5" fill="#FFF3D6"/>
+                </g>
+                <circle cx="104" cy="326" r="14" fill="#F6BC8E"/>
+                <circle cx="336" cy="326" r="14" fill="#F6BC8E"/>
+
+                <!-- ===== PADS (arms & legs only) — injected hit visuals via JS classes ===== -->
+                <!-- Upper arm L -->
+                <g class="pad" data-pad="6" role="button" tabindex="0" aria-label="Pad brazo superior izquierdo, nota Re, tecla J">
+                  <rect x="102" y="208" width="52" height="17" rx="8" transform="rotate(52 128 216)" fill="#1E3A8A"/>
+                  <circle class="hitarea" cx="128" cy="230" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="128" cy="230" r="33" fill="none" stroke="#5B6CFF" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="128" cy="230" r="29" fill="#1B1B2E" stroke="#5B6CFF" stroke-width="5"/>
+                    <circle cx="128" cy="230" r="18" fill="#5B6CFF"/>
+                    <circle cx="128" cy="230" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="152" cy="206" r="10.5" fill="#fff"/><text x="152" y="210.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">J</text>
+                </g>
+                <!-- Forearm L -->
+                <g class="pad" data-pad="4" role="button" tabindex="0" aria-label="Pad antebrazo izquierdo, nota La, tecla G">
+                  <circle class="hitarea" cx="110" cy="298" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="110" cy="298" r="33" fill="none" stroke="#12B5A5" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="110" cy="298" r="29" fill="#1B1B2E" stroke="#12B5A5" stroke-width="5"/>
+                    <circle cx="110" cy="298" r="18" fill="#12B5A5"/>
+                    <circle cx="110" cy="298" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="134" cy="274" r="10.5" fill="#fff"/><text x="134" y="278.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">G</text>
+                </g>
+                <!-- Upper arm R -->
+                <g class="pad" data-pad="7" role="button" tabindex="0" aria-label="Pad brazo superior derecho, nota Mi, tecla K">
+                  <rect x="286" y="208" width="52" height="17" rx="8" transform="rotate(-52 312 216)" fill="#1E3A8A"/>
+                  <circle class="hitarea" cx="312" cy="230" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="312" cy="230" r="33" fill="none" stroke="#FF4D8D" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="312" cy="230" r="29" fill="#1B1B2E" stroke="#FF4D8D" stroke-width="5"/>
+                    <circle cx="312" cy="230" r="18" fill="#FF4D8D"/>
+                    <circle cx="312" cy="230" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="288" cy="206" r="10.5" fill="#fff"/><text x="288" y="210.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">K</text>
+                </g>
+                <!-- Forearm R -->
+                <g class="pad" data-pad="5" role="button" tabindex="0" aria-label="Pad antebrazo derecho, nota Do, tecla H">
+                  <circle class="hitarea" cx="330" cy="298" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="330" cy="298" r="33" fill="none" stroke="#2E7CF6" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="330" cy="298" r="29" fill="#1B1B2E" stroke="#2E7CF6" stroke-width="5"/>
+                    <circle cx="330" cy="298" r="18" fill="#2E7CF6"/>
+                    <circle cx="330" cy="298" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="306" cy="274" r="10.5" fill="#fff"/><text x="306" y="278.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">H</text>
+                </g>
+                <!-- Knee L -->
+                <g class="pad" data-pad="2" role="button" tabindex="0" aria-label="Pad rodilla izquierda, nota Mi, tecla D">
+                  <circle class="hitarea" cx="190" cy="404" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="190" cy="404" r="33" fill="none" stroke="#FFC21F" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="190" cy="404" r="29" fill="#1B1B2E" stroke="#FFC21F" stroke-width="5"/>
+                    <circle cx="190" cy="404" r="18" fill="#FFC21F"/>
+                    <circle cx="190" cy="404" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="163" cy="380" r="10.5" fill="#fff"/><text x="163" y="384.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">D</text>
+                </g>
+                <!-- Knee R -->
+                <g class="pad" data-pad="3" role="button" tabindex="0" aria-label="Pad rodilla derecha, nota Sol, tecla F">
+                  <circle class="hitarea" cx="250" cy="404" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="250" cy="404" r="33" fill="none" stroke="#2ECC71" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="250" cy="404" r="29" fill="#1B1B2E" stroke="#2ECC71" stroke-width="5"/>
+                    <circle cx="250" cy="404" r="18" fill="#2ECC71"/>
+                    <circle cx="250" cy="404" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="277" cy="380" r="10.5" fill="#fff"/><text x="277" y="384.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">F</text>
+                </g>
+                <!-- Shin L -->
+                <g class="pad" data-pad="0" role="button" tabindex="0" aria-label="Pad pierna izquierda, nota Do, tecla A">
+                  <circle class="hitarea" cx="188" cy="482" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="188" cy="482" r="33" fill="none" stroke="#FF5340" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="188" cy="482" r="29" fill="#1B1B2E" stroke="#FF5340" stroke-width="5"/>
+                    <circle cx="188" cy="482" r="18" fill="#FF5340"/>
+                    <circle cx="188" cy="482" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="161" cy="458" r="10.5" fill="#fff"/><text x="161" y="462.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">A</text>
+                </g>
+                <!-- Shin R -->
+                <g class="pad" data-pad="1" role="button" tabindex="0" aria-label="Pad pierna derecha, nota Re, tecla S">
+                  <circle class="hitarea" cx="252" cy="482" r="42" fill="transparent"/>
+                  <circle class="pad-ring" cx="252" cy="482" r="33" fill="none" stroke="#FF8A1E" stroke-width="2.5" opacity="0"/>
+                  <g class="pad-body">
+                    <circle cx="252" cy="482" r="29" fill="#1B1B2E" stroke="#FF8A1E" stroke-width="5"/>
+                    <circle cx="252" cy="482" r="18" fill="#FF8A1E"/>
+                    <circle cx="252" cy="482" r="6.5" fill="#fff" opacity=".9"/>
+                  </g>
+                  <circle cx="279" cy="458" r="10.5" fill="#fff"/><text x="279" y="462.5" text-anchor="middle" font-size="11" font-weight="800" fill="#1D1B2E" font-family="Nunito,sans-serif">S</text>
+                </g>
+              </g>
+              <g id="ripples"></g>
+            </svg>
+          </div>
+
+          <div class="now" aria-live="polite">
+            <div class="now-note" id="now-note">♪</div>
+            <div class="now-meta">
+              <div class="now-pad" id="now-pad">Listo para tocar</div>
+              <div class="now-msg" id="now-msg">Golpea cualquier pad de los brazos o las piernas.</div>
+            </div>
+            <span class="beat-dots" id="beat-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <canvas id="wave" width="236" height="88" aria-hidden="true"></canvas>
+          </div>
+
+          <div class="game-progress" id="game-progress"><span id="game-progress-label">Tu turno</span></div>
+
+          <div class="controls">
+            <button class="ctl" type="button" id="btn-demo">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              Demo
+            </button>
+            <button class="ctl" type="button" id="btn-game" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+              Sigue el ritmo
+            </button>
+            <button class="ctl" type="button" id="btn-backing" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8.5 7v10M13 4v16M17.5 7v10M22 10v4" transform="translate(-1 0)"/></svg>
+              Acompañamiento
+            </button>
+            <button class="ctl" type="button" id="btn-mute" aria-pressed="false" aria-label="Silenciar o activar sonido">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/><path class="vol-waves" d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>
+              <span id="mute-label">Sonido</span>
+            </button>
+            <label class="vol">Volumen
+              <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volumen" />
+            </label>
+          </div>
+
+        </section>
+      </div>
+
+      <!-- ===== Steps ===== -->
+      <div class="steps">
+        <article class="step">
+          <span class="num" style="background:var(--coral)" aria-hidden="true">1</span>
+          <div><h2>Ponte la armadura</h2><p>Te pones la armadura, ajustas las correas de brazos y piernas y tomas las baquetas.</p></div>
+        </article>
+        <article class="step">
+          <span class="num" style="background:var(--blue)" aria-hidden="true">2</span>
+          <div><h2>Golpea los pads</h2><p>Cada golpe de baqueta sobre un pad (en un brazo o en una pierna) se convierte en música al instante.</p></div>
+        </article>
+        <article class="step">
+          <span class="num" style="background:var(--teal)" aria-hidden="true">3</span>
+          <div><h2>Muévete y crea</h2><p>Bailas, saltas y marcas el ritmo con todo el cuerpo: jugar también es hacer música.</p></div>
+        </article>
+      </div>
+
+      <p class="foot">Druman está en etapa de prototipo y se está reconstruyendo. Este hero es una muestra interactiva de cómo se toca.</p>
+    
+          </div>
+          <p style="text-align:center;margin-top:1rem">
+            <a href="#probar" style="display:inline-block;background:#FF3300;color:#fff;font-weight:800;padding:1rem 2rem;border-radius:9999px;text-decoration:none;font-size:1.15rem">Quiero probar Druman en una demo</a>
+          </p>
         </section>
 
         <section id="vaca-purpura" class="mb-8 bg-white p-8 md:p-12 rounded-3xl shadow-lg">
+            <!-- CORREGIDO v1.1: se quitó el </span> huérfano y el párrafo vacío de abajo -->
             <h2 class="text-3xl md:text-4xl font-bold text-druman-primary mb-6 text-center">
-                Druman</span> en acción
+                Druman en acción
             </h2>
-            <p class="text-lg text-druman-dark-grey mb-8 leading-relaxed">
-                
-            </p>
 
             <div class="grid md:grid-cols-2 gap-8 items-center mb-8">
                 <div>
                     <p class="text-lg text-druman-dark-grey leading-relaxed">
-                        En un mundo donde las pantallas a menudo nos mantienen quietos; queremos inspirar la creatividad y el movimiento en la infancia. Creemos que la música es un lenguaje universal y el movimiento una fuente inagotable de alegría y desarrollo. Hemos creado la armadura musical <span class="font-sans font-bold">DRUMAN</span> que combina tecnología vestible, juego activo y un potencial educativo y terapéutico ofreciendo una alternativa divertida al sedentarismo y las pantallas.
+                        En un mundo donde las pantallas a menudo nos mantienen quietos; queremos inspirar la creatividad y el movimiento en la infancia. Creemos que la música es un lenguaje universal y el movimiento una fuente inagotable de alegría y desarrollo. Hemos creado la armadura musical <span class="font-sans font-bold">Druman</span> que combina tecnología vestible, juego activo y un potencial educativo que queremos validar, ofreciendo una alternativa divertida al sedentarismo y las pantallas.
                     </p>
                 </div>
                 <div class="media-placeholder video w-full rounded-3xl shadow-md">
-                    <img src="./src/images/drumanEnAccion.png" alt="Animación 1" class="w-full h-full object-contain">
+                    <picture>
+                        <source srcset="./src/images/drumanEnAccion.webp" type="image/webp">
+                        <img src="./src/images/drumanEnAccion.png" alt="Ilustración del personaje Druman, superhéroe del ritmo" class="w-full h-full object-contain" width="821" height="961" loading="lazy">
+                    </picture>
                 </div>
             </div>
 
             <div class="bg-druman-primary/10 border-l-4 border-druman-primary text-druman-dark-grey p-6 rounded-lg shadow-inner">
                 <p class="text-lg font-medium">
-                    Actualmente, estamos validando nuestro Producto Mínimo Viable (PMV). Este prototipo se centra en la experiencia musical central a través del movimiento y la percusión corporal, la comodidad del dispositivo y la facilidad de uso de la aplicación. Tu opinión es fundamental para refinar y mejorar esta propuesta.
+                    Actualmente, estamos validando nuestro Producto Mínimo Viable (MVP). Este prototipo se centra en la experiencia musical central golpeando los pads con las baquetas mientras te mueves, la comodidad del dispositivo y la facilidad de uso de la aplicación. Tu opinión es fundamental para refinar y mejorar esta propuesta.
+                </p>
+                <!-- Estado honesto (nuevo en v1.1): sin fecha inventada -->
+                <p class="text-lg font-medium" style="margin-top:.8rem">
+                    <strong>Estado actual (noviembre de 2026):</strong> el prototipo anterior se dañó y estamos reconstruyendo la versión cableada, antes de pasar a la fase inalámbrica. Por eso Druman aún no está a la venta.
                 </p>
             </div>
             <div class="text-center mt-8">
-                <a href="https://tally.so/r/mV4Ebv" target="_blank" class="inline-block bg-druman-primary text-white hover:bg-opacity-90 font-extrabold py-4 px-8 rounded-full text-xl md:text-2xl shadow-lg transform hover:scale-105 transition-all duration-300 ease-in-out border-4 border-druman-primary">
-                    ¡Participa en nuestra encuesta y dale forma a <span class="font-sans">DRUMAN</span>!
+                <a href="#probar" class="inline-block bg-druman-primary text-white hover:bg-opacity-90 font-extrabold py-4 px-8 rounded-full text-xl md:text-2xl shadow-lg transform hover:scale-105 transition-all duration-300 ease-in-out border-4 border-druman-primary">
+                    Quiero probar Druman en una demo
                 </a>
+                <p style="margin-top:1rem"><a href="#encuesta" class="underline">O ve directo a la encuesta de 2 minutos</a></p>
             </div>
         </section>
 
@@ -75,26 +633,34 @@
                 <div class="order-2 md:order-1">
                     <h3 class="text-3xl font-bold text-druman-primary mb-6">¡Para los niños!</h3>
                     <ul class="list-disc list-inside space-y-3 text-lg text-druman-dark-grey leading-relaxed">
-                        <li><strong class="text-druman-black">Sé el instrumento:</strong> ¡tu cuerpo se convierte en la banda!.</li>
+                        <li><strong class="text-druman-black">Sé el instrumento:</strong> ¡tu cuerpo se convierte en la banda!</li>
                         <li><strong class="text-druman-black">Superhéroe del ritmo:</strong> siente el poder de crear música con cada golpe.</li>
-                        <li><strong class="text-druman-black">Creatividad ilimitada:</strong> explora, crea tus propias sonidos y expresa tu imaginación.</li>
-                        <li><strong class="text-druman-black">Juego activo y divertido:</strong> <span class="font-sans font-bold">DRUMAN</span> te invita a moverte, a bailar, transformando la actividad física en un juego musical emocionante.</li>
+                        <!-- CORREGIDO v1.1: concordancia en "tus propios sonidos" -->
+                        <li><strong class="text-druman-black">Creatividad:</strong> explora, crea tus propios sonidos y expresa tu imaginación.</li>
+                        <li><strong class="text-druman-black">Juego activo y divertido:</strong> <span class="font-sans font-bold">Druman</span> te invita a moverte, a bailar, transformando la actividad física en un juego musical emocionante.</li>
                     </ul>
                 </div>
                 <div class="media-placeholder video w-full rounded-3xl order-1 md:order-2">
-                    <img src="./src/images/kid_bgmusic.png" alt="Animación 1" class="w-full h-full object-contain">
+                    <picture>
+                        <source srcset="./src/images/kid_bgmusic.webp" type="image/webp">
+                        <img src="./src/images/kid_bgmusic.png" alt="Ilustración: pies del personaje Druman sobre un pentagrama musical" class="w-full h-full object-contain" width="791" height="822" loading="lazy">
+                    </picture>
                 </div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-8 items-center">
                 <div class="media-placeholder video w-full rounded-3xl shadow-md">
-                    <img src="./src/images/padres.png" alt="Animación 1" class="w-full h-full object-contain">
+                    <picture>
+                        <source srcset="./src/images/padres.webp" type="image/webp">
+                        <img src="./src/images/padres.png" alt="Foto real: dos niños con los pads de Druman jugando frente a un televisor" class="w-full h-full object-contain" width="1408" height="736" loading="lazy">
+                    </picture>
                 </div>
                 <div>
                     <h3 class="text-3xl font-bold text-druman-primary mb-6">¡Para los padres!</h3>
-                    <ul class="list-disc list-inside space-y-3 text-lg text-druman-dark-grey leading-relaxed">
-                        <span class="font-sans font-bold">DRUMAN</span> representa una inversión inteligente en el futuro de sus hijos, trascendiendo el concepto de un simple juguete. Es una herramienta innovadora que combate el sedentarismo y el uso excesivo de pantallas, incentivando el movimiento activo y el desarrollo integral —cognitivo, motor, socioemocional y lingüístico— a través de la música.
-                    </ul>
+                    <!-- CORREGIDO v1.1: antes era un <ul> sin <li> con un párrafo dentro. Ahora es un párrafo. -->
+                    <p class="text-lg text-druman-dark-grey leading-relaxed">
+                        <span class="font-sans font-bold">Druman</span> representa una inversión inteligente en el futuro de sus hijos, trascendiendo el concepto de un simple juguete. Es una herramienta innovadora que combate el sedentarismo y el uso excesivo de pantallas, incentivando el movimiento activo y el desarrollo integral —cognitivo, motor, socioemocional y lingüístico— a través de la música.
+                    </p>
                 </div>
             </div>
         </section>
@@ -104,7 +670,7 @@
                 Un ecosistema en crecimiento continuo
             </h2>
             <p class="text-lg text-druman-dark-grey mb-4 leading-relaxed">
-                La experiencia <span class="font-sans font-bold">DRUMAN</span> va más allá del juguete físico. A través de nuestra aplicación y plataforma digital, queremos construir un centro de recursos con:
+                La experiencia <span class="font-sans font-bold">Druman</span> va más allá del juguete físico. A través de nuestra aplicación y plataforma digital, queremos construir un centro de recursos con:
             </p>
             <ul class="list-disc list-inside space-y-3 text-lg text-druman-dark-grey leading-relaxed">
                 <li><strong class="text-druman-black">Actualizaciones constantes:</strong> Planeamos ofrecer actualizaciones continuas de contenido y software (nuevos sonidos, ritmos, juegos, desafíos, módulos educativos).</li>
@@ -116,55 +682,593 @@
             <h2 class="text-3xl md:text-4xl font-bold text-druman-primary mb-6 text-center">
                 Construyendo confianza juntos
             </h2>
+            <!-- CORREGIDO v1.1: punto de más tras los dos puntos -->
             <p class="text-lg text-druman-dark-grey mb-4 leading-relaxed">
-                Sabemos que la confianza es la base de todo, especialmente cuando se trata de juguetes electrónicos vestibles para niños. Por eso en este sitio web, y en futuras versiones, encontrarás:.
+                Sabemos que la confianza es la base de todo, especialmente cuando se trata de juguetes electrónicos vestibles para niños. Por eso en este sitio web, y en futuras versiones, encontrarás:
             </p>
             <ul class="list-disc list-inside space-y-3 text-lg text-druman-dark-grey leading-relaxed">
                 <li><strong class="text-druman-black">Información detallada:</strong> claridad sobre los materiales utilizados, certificaciones de seguridad y guías de uso apropiado del juguete.</li>
                 <li><strong class="text-druman-black">Políticas de privacidad claras:</strong> si en algún momento se van a recopilar datos explicaremos qué datos se recopilan, por qué, cómo se protegen y quién tiene acceso, en un lenguaje fácil de entender para los padres.</li>
                 <li><strong class="text-druman-black">Alertas de seguridad:</strong> tendremos una sección visible para informar proactivamente sobre cualquier alerta o retirada de producto, con instrucciones claras.</li>
             </ul>
+            <!-- Nota honesta (nueva en v1.1): no prometer lo que aún no existe -->
+            <p class="text-lg text-druman-dark-grey leading-relaxed" style="margin-top:1rem">
+                <strong>Hoy, con honestidad:</strong> aún no tenemos certificaciones publicadas. Cuando las tengamos, estarán aquí. No recogemos datos de menores sin el consentimiento de sus padres, y no vendemos datos.
+            </p>
+        </section>
+
+        <!-- Captura de contacto ANTES de la encuesta (nueva en v1.1) -->
+        <section id="probar" class="mb-8 bg-white p-8 md:p-12 rounded-3xl shadow-lg">
+            <h2 class="text-3xl md:text-4xl font-bold text-druman-primary mb-6 text-center">
+                Déjanos tu contacto en 30 segundos
+            </h2>
+            <p class="text-lg text-druman-dark-grey mb-8 leading-relaxed" style="text-align:center;max-width:42rem;margin-left:auto;margin-right:auto">
+                Así no te perdemos si dejas la encuesta a la mitad. Te escribiremos solo sobre Druman: demos, pruebas y avances del prototipo.
+            </p>
+            <!--
+              Formulario con Netlify Forms: funciona al desplegar esta carpeta en
+              Netlify, sin backend. Las respuestas llegan a Netlify → Forms.
+              Si prefieres no usarlo, borra esta sección y deja solo la encuesta.
+            -->
+            <form name="druman-contacto" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/gracias.html" style="max-width:42rem;margin:0 auto">
+                <p style="display:none"><label>No llenar: <input name="bot-field"></label></p>
+                <div class="form-field">
+                    <label class="form-label" for="nombre">Tu nombre *</label>
+                    <input class="form-input" type="text" id="nombre" name="nombre" required autocomplete="name" placeholder="Ej. Ana Pérez">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="rol">¿Quién eres? *</label>
+                    <select class="form-select" id="rol" name="rol" required>
+                        <option value="" selected>Elige una opción</option>
+                        <option value="padre-madre">Padre / madre</option>
+                        <option value="docente">Docente</option>
+                        <option value="terapeuta">Terapeuta</option>
+                        <option value="tienda-distribuidor">Tienda / distribuidor</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="contacto">Email o WhatsApp *</label>
+                    <input class="form-input" type="text" id="contacto" name="contacto" required autocomplete="email" placeholder="Ej. ana@correo.com o 300 123 4567">
+                </div>
+                <div class="form-field">
+                    <label class="form-label" for="edad">Edad del niño o niña (opcional)</label>
+                    <select class="form-select" id="edad" name="edad-nino">
+                        <option value="" selected>Elige una opción</option>
+                        <option value="3-5">3 a 5 años</option>
+                        <option value="6-8">6 a 8 años</option>
+                        <option value="9-12">9 a 12 años</option>
+                        <option value="mas-12">Más de 12 años</option>
+                        <option value="no-aplica">No aplica / soy institución</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <span class="form-label">Quiero (puedes marcar varias)</span>
+                    <label class="form-check" style="margin-bottom:.5rem"><input type="checkbox" name="interes" value="ser-tester"> Ser de los primeros en probar Druman</label>
+                    <label class="form-check"><input type="checkbox" name="interes" value="solo-avances"> Solo recibir avances</label>
+                </div>
+                <div class="form-field">
+                    <label class="form-check"><input type="checkbox" name="consentimiento" required> Acepto que me contacten sobre Druman. No vendemos datos. *</label>
+                </div>
+                <div style="text-align:center">
+                    <button type="submit" class="inline-block bg-druman-primary text-white hover:bg-opacity-90 font-extrabold py-4 px-8 rounded-full text-xl md:text-2xl shadow-lg transform hover:scale-105 transition-all duration-300 ease-in-out border-4 border-druman-primary">Guardar mi contacto y seguir a la encuesta</button>
+                </div>
+                <p class="nota-privacidad" style="text-align:center;margin-top:1rem">Al enviar aceptas que guardemos estos datos solo para contactarte sobre Druman.</p>
+            </form>
         </section>
 
         <section id="encuesta" class="text-center mb-8 bg-gradient-to-br from-druman-primary to-druman-dark-grey p-8 md:p-12 rounded-3xl shadow-xl">
             <h2 class="text-3xl md:text-4xl font-bold text-white leading-tight mb-6">
-                Tu voz es música para nosotros: ayúdanos a validar <span class="font-sans">DRUMAN</span>
+                Tu voz es música para nosotros: ayúdanos a validar <span class="font-sans">Druman</span>
             </h2>
             <p class="text-lg md:text-xl text-white opacity-90 mb-8 max-w-3xl mx-auto">
-                Estás explorando la visión de nuestro Producto Mínimo Viable (MVP). Queremos asegurarnos de que <span class="font-sans font-bold">DRUMAN</span> resuene verdaderamente con tus necesidades y las de tus hijos.
+                Estás explorando la visión de nuestro Producto Mínimo Viable (MVP). Queremos asegurarnos de que <span class="font-sans font-bold">Druman</span> resuene verdaderamente con tus necesidades y las de tus hijos.
             </p>
             <p class="text-xl md:text-2xl font-semibold text-white opacity-90 mb-8 max-w-3xl mx-auto">
                 Tu participación en nuestra encuesta de validación es esencial. Nos ayudará a:
             </p>
+            <!-- CORREGIDO v1.1: concordancia en "es claro y atractivo"; se quitó el beneficio no probado -->
             <ul class="list-disc list-inside text-left mx-auto max-w-2xl text-lg text-white opacity-90 space-y-2 mb-10">
                 <li>Confirmar que nuestra misión de inspirar creatividad activa te mueve.</li>
-                <li>Entender si el concepto del juguete musical vestible, es clara y atractiva para ti.</li>
-                <li>Medir tu percepción del valor educativo, terapéutico y de diversión.</li>
+                <li>Entender si el concepto del juguete musical vestible es claro y atractivo para ti.</li>
+                <li>Medir tu percepción del valor educativo y de diversión.</li>
                 <li>Recopilar tus expectativas sobre la seguridad, la durabilidad y las funcionalidades de la aplicación.</li>
                 <li>Y lo más importante: medir tu intención de compra y entender qué precio percibes para un producto como este.</li>
             </ul>
-            <a href="https://tally.so/r/mV4Ebv" target="_blank" class="inline-block bg-white text-druman-primary hover:bg-gray-100 font-extrabold py-4 px-8 rounded-full text-xl md:text-2xl shadow-lg transform hover:scale-105 transition-all duration-300 ease-in-out border-4 border-white">
-                ¡Participa en nuestra encuesta y dale forma a <span class="font-sans">DRUMAN</span>!
-            </a>
+            <!-- Encuesta EMBEBIDA (nueva en v1.1): antes solo había un enlace externo -->
+            <div class="tally-wrap">
+                <iframe data-tally-src="https://tally.so/embed/mV4Ebv?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1" loading="lazy" width="100%" height="500" frameborder="0" marginheight="0" marginwidth="0" title="Encuesta de validación de Druman"></iframe>
+            </div>
             <p class="text-lg md:text-xl text-white opacity-90 mt-8 max-w-3xl mx-auto">
-                Al responder, no solo nos das retroalimentación; te conviertes en parte fundamental de la creación de <span class="font-sans font-bold">DRUMAN</span>, ayudándonos a construir el futuro del juego musical activo para niños. ¡Tu opinión es clave para que <span class="font-sans font-bold">DRUMAN</span> sea un éxito!
+                Si la encuesta no carga, <a href="https://tally.so/r/mV4Ebv" target="_blank" rel="noopener" class="underline">ábrela aquí en Tally</a>. La encuesta pide tu email al final; si ya dejaste tu contacto arriba, puedes repetirlo sin problema.
+            </p>
+            <p class="text-lg md:text-xl text-white opacity-90 mt-8 max-w-3xl mx-auto">
+                Al responder, no solo nos das retroalimentación; te conviertes en parte fundamental de la creación de <span class="font-sans font-bold">Druman</span>, ayudándonos a construir el futuro del juego musical activo para niños. ¡Tu opinión es clave para que <span class="font-sans font-bold">Druman</span> sea un éxito!
             </p>
         </section>
 
     </main>
 
     <footer class="bg-druman-black text-white py-4 px-6 md:px-12 text-center rounded-t-3xl">
-            <p class="mb-4">
+        <p class="mb-4">
             <span class="font-sans font-bold">Síguenos</span>
-            <a href="https://www.instagram.com/drumaniomust/" class="inline-block ml-2 align-middle">
-                <img src="src/images/Instagram-Icon.png" alt="Instagram" class="h-8 w-8">
+            <a href="https://www.instagram.com/drumaniomust/" class="inline-block ml-2 align-middle" aria-label="Instagram de Druman">
+                <img src="src/images/Instagram-Icon-64.png" alt="Instagram" class="h-8 w-8" width="32" height="32" loading="lazy">
             </a>
-            <a href="https://www.youtube.com/@Druman_IoMusT" class="inline-block ml-2 align-middle">
-                <img src="src/images/YouTube_full-color_icon.png" alt="YouTube" class="h-8 w-8">
+            <a href="https://www.youtube.com/@Druman_IoMusT" class="inline-block ml-2 align-middle" aria-label="YouTube de Druman">
+                <img src="src/images/YouTube_full-color_icon-64.png" alt="YouTube" class="h-8 w-8" width="32" height="32" loading="lazy">
             </a>
-    </p>
+        </p>
+        <p style="font-size:.95rem;line-height:1.6;opacity:.9">
+            Druman — Medellín, Colombia &middot; Proyecto en desarrollo desde 2017 &middot; Aún no está a la venta.<br>
+            No recogemos datos de menores sin el consentimiento de sus padres.
+        </p>
     </footer>
 
-    <script src="./src/slider.js"></script>
+    <!-- Hero interactivo: sonido sintetizado en vivo, sin archivos de audio externos -->
+<script>
+    (function(){
+      "use strict";
+
+      /* ============ Data: 8 pads — arms & legs only ============ */
+      var PADS = [
+        { name:"Pierna izquierda",   note:"Do",  freq:261.63, color:"#FF5340", key:"a", side:"l", low:true  },
+        { name:"Pierna derecha",     note:"Re",  freq:293.66, color:"#FF8A1E", key:"s", side:"r", low:true  },
+        { name:"Rodilla izquierda",  note:"Mi",  freq:329.63, color:"#FFC21F", key:"d", side:"l", low:true  },
+        { name:"Rodilla derecha",    note:"Sol", freq:392.00, color:"#2ECC71", key:"f", side:"r", low:false },
+        { name:"Antebrazo izquierdo",note:"La",  freq:440.00, color:"#12B5A5", key:"g", side:"l", low:false },
+        { name:"Antebrazo derecho",  note:"Do",  freq:523.25, color:"#2E7CF6", key:"h", side:"r", low:false },
+        { name:"Brazo izquierdo",    note:"Re",  freq:587.33, color:"#5B6CFF", key:"j", side:"l", low:false },
+        { name:"Brazo derecho",      note:"Mi",  freq:659.25, color:"#FF4D8D", key:"k", side:"r", low:false }
+      ];
+      var padEls = {};
+      document.querySelectorAll(".pad").forEach(function(el){ padEls[el.getAttribute("data-pad")] = el; });
+
+      var nowNote = document.getElementById("now-note");
+      var nowPad  = document.getElementById("now-pad");
+      var nowMsg  = document.getElementById("now-msg");
+      var soundState = document.getElementById("sound-state");
+      var soundStateTxt = document.getElementById("sound-state-txt");
+      var figureWrap = document.getElementById("figure-wrap");
+      var ripples = document.getElementById("ripples");
+      var stickL = document.getElementById("stick-l");
+      var stickR = document.getElementById("stick-r");
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function setMsg(padText, msg){
+        if (padText !== null) nowPad.textContent = padText;
+        if (msg !== null) nowMsg.textContent = msg;
+      }
+
+      /* ============ Audio engine ============ */
+      var actx = null, master = null, analyser = null, noiseBuf = null;
+      var muted = false, volume = 0.8, interacted = false;
+
+      function ensureAudio(){
+        if (!actx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) { setMsg(null, "Tu navegador no permite reproducir sonido aquí."); return false; }
+          actx = new AC();
+          master = actx.createGain();
+          master.gain.value = muted ? 0 : volume;
+          analyser = actx.createAnalyser();
+          analyser.fftSize = 512;
+          master.connect(analyser);
+          analyser.connect(actx.destination);
+          var len = actx.sampleRate * 0.5;
+          noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+          var d = noiseBuf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          drawWave();
+        }
+        if (actx.state === "suspended") actx.resume();
+        soundState.classList.add("on");
+        soundStateTxt.textContent = muted ? "Silenciado" : "Sonido activo";
+        return true;
+      }
+
+      function playPadSound(p){
+        if (!ensureAudio()) return;
+        var t = actx.currentTime;
+
+        /* Stick hit: short filtered noise burst */
+        var noise = actx.createBufferSource(); noise.buffer = noiseBuf;
+        var bp = actx.createBiquadFilter(); bp.type = "bandpass";
+        bp.frequency.value = p.low ? 1500 : 2600; bp.Q.value = 0.9;
+        var ng = actx.createGain();
+        ng.gain.setValueAtTime(0.55, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+        noise.connect(bp); bp.connect(ng); ng.connect(master);
+        noise.start(t); noise.stop(t + 0.09);
+
+        /* Tuned body: marimba-like tone */
+        var o1 = actx.createOscillator(); o1.type = "sine"; o1.frequency.value = p.freq;
+        var g1 = actx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.exponentialRampToValueAtTime(0.85, t + 0.006);
+        g1.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+        o1.connect(g1); g1.connect(master);
+        o1.start(t); o1.stop(t + 0.9);
+
+        var o2 = actx.createOscillator(); o2.type = "triangle"; o2.frequency.value = p.freq * 2;
+        var g2 = actx.createGain();
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.exponentialRampToValueAtTime(0.22, t + 0.004);
+        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        o2.connect(g2); g2.connect(master);
+        o2.start(t); o2.stop(t + 0.35);
+
+        /* Low thump for leg pads */
+        if (p.low){
+          var o3 = actx.createOscillator(); o3.type = "sine";
+          o3.frequency.setValueAtTime(130, t);
+          o3.frequency.exponentialRampToValueAtTime(46, t + 0.16);
+          var g3 = actx.createGain();
+          g3.gain.setValueAtTime(0.5, t);
+          g3.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          o3.connect(g3); g3.connect(master);
+          o3.start(t); o3.stop(t + 0.22);
+        }
+      }
+
+      /* Backing-track voices */
+      function kick(t){
+        var o = actx.createOscillator(); o.type = "sine";
+        o.frequency.setValueAtTime(150, t);
+        o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+        var g = actx.createGain();
+        g.gain.setValueAtTime(0.65, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.18);
+      }
+      function snare(t){
+        var n = actx.createBufferSource(); n.buffer = noiseBuf;
+        var f = actx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1900; f.Q.value = 0.8;
+        var g = actx.createGain();
+        g.gain.setValueAtTime(0.32, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.13);
+      }
+      function hat(t, open){
+        var n = actx.createBufferSource(); n.buffer = noiseBuf;
+        var f = actx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000;
+        var g = actx.createGain();
+        var dur = open ? 0.16 : 0.045;
+        g.gain.setValueAtTime(open ? 0.14 : 0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + dur + 0.02);
+      }
+
+      /* ============ Waveform ============ */
+      var waveC = document.getElementById("wave");
+      var wctx = waveC.getContext("2d");
+      var waveColor = "#8FB0FF";
+      function drawWave(){
+        requestAnimationFrame(drawWave);
+        var W = waveC.width, H = waveC.height;
+        wctx.clearRect(0, 0, W, H);
+        wctx.lineWidth = 3; wctx.strokeStyle = waveColor; wctx.lineCap = "round";
+        wctx.beginPath();
+        if (analyser){
+          var data = new Uint8Array(analyser.fftSize);
+          analyser.getByteTimeDomainData(data);
+          var step = Math.ceil(data.length / W);
+          for (var x = 0; x < W; x++){
+            var v = data[Math.floor(x * step)] / 255;
+            var y = v * H;
+            if (x === 0) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+          }
+        } else {
+          wctx.moveTo(0, H/2); wctx.lineTo(W, H/2);
+        }
+        wctx.stroke();
+      }
+
+      /* ============ Visual hit ============ */
+      function spawnRipple(el, color){
+        var body = el.querySelector(".pad-body circle");
+        if (!body) return;
+        var cx = body.getAttribute("cx"), cy = body.getAttribute("cy");
+        var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", 30);
+        c.setAttribute("fill", "none"); c.setAttribute("stroke", color); c.setAttribute("stroke-width", 3.5);
+        c.setAttribute("class", "ripple");
+        ripples.appendChild(c);
+        var r = 30, o = 0.85, start = null;
+        function anim(ts){
+          if (!start) start = ts;
+          var k = (ts - start) / 480;
+          if (k >= 1){ c.remove(); return; }
+          c.setAttribute("r", 30 + k * 30);
+          c.setAttribute("opacity", (o * (1 - k)).toFixed(2));
+          requestAnimationFrame(anim);
+        }
+        if (!reduced) requestAnimationFrame(anim); else setTimeout(function(){ c.remove(); }, 60);
+      }
+
+      function spawnNote(el, color, noteName){
+        if (reduced) return;
+        var wrapRect = figureWrap.getBoundingClientRect();
+        var r = el.getBoundingClientRect();
+        var s = document.createElement("span");
+        s.className = "float-note";
+        s.textContent = Math.random() > 0.5 ? "♪" : "♫";
+        s.style.left = (r.left - wrapRect.left + r.width / 2) + "px";
+        s.style.top = (r.top - wrapRect.top + r.height / 2) + "px";
+        s.style.color = color;
+        s.style.fontSize = (26 + Math.random() * 14) + "px";
+        figureWrap.appendChild(s);
+        setTimeout(function(){ s.remove(); }, 1050);
+      }
+
+      function strikeStick(side){
+        var st = side === "l" ? stickL : stickR;
+        var cls = side === "l" ? "strike-l" : "strike-r";
+        st.classList.remove(cls); void st.getBoundingClientRect(); st.classList.add(cls);
+        setTimeout(function(){ st.classList.remove(cls); }, 240);
+      }
+
+      /* ============ Hit pipeline ============ */
+      function hitPad(idx, opts){
+        opts = opts || {};
+        var p = PADS[idx], el = padEls[idx];
+        if (!el) return;
+        if (!opts.silent) playPadSound(p);
+        el.classList.add("hit");
+        setTimeout(function(){ el.classList.remove("hit"); }, 170);
+        spawnRipple(el, p.color);
+        spawnNote(el, p.color, p.note);
+        strikeStick(p.side);
+        waveColor = p.color;
+        nowNote.textContent = p.note;
+        nowNote.style.color = p.color;
+        if (!opts.keepMsg){
+          setMsg(p.name + " · nota " + p.note, opts.msg || "Así suena este pad. Prueba otro y combina ritmos.");
+        }
+        if (!interacted){ interacted = true; stopHintPulse(); }
+        if (game.mode === "input" && !opts.fromPlayback) gameInput(idx);
+      }
+
+      /* ============ Pad events ============ */
+      Object.keys(padEls).forEach(function(k){
+        var el = padEls[k], idx = parseInt(k, 10);
+        el.addEventListener("pointerdown", function(e){ e.preventDefault(); hitPad(idx); });
+        el.addEventListener("keydown", function(e){
+          if (e.key === "Enter" || e.key === " "){ e.preventDefault(); hitPad(idx); }
+        });
+      });
+
+      /* D on the chest: no sound, just the explanation. The central piece is on the back. */
+      var chest = document.getElementById("chest");
+      function chestTap(){
+        chest.classList.remove("shake"); void chest.getBoundingClientRect(); chest.classList.add("shake");
+        nowNote.textContent = "—";
+        nowNote.style.color = "#A7A4C4";
+        setMsg("La D de Druman", "En el pecho va la D: no es un pad y no suena. La pieza central va en la espalda; los sonidos están en los pads de brazos y piernas.");
+      }
+      chest.addEventListener("pointerdown", function(e){ e.preventDefault(); chestTap(); });
+      chest.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); chestTap(); }
+      });
+
+      /* Keyboard */
+      var keyMap = {};
+      PADS.forEach(function(p, i){ keyMap[p.key] = i; });
+      window.addEventListener("keydown", function(e){
+        if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        var idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined){ hitPad(idx); }
+      });
+
+      /* ============ Hint pulse (attract) ============ */
+      var hintTimer = null, hintStep = 0;
+      var hintOrder = [6, 4, 2, 0, 1, 3, 5, 7];
+      function startHintPulse(){
+        if (reduced) return;
+        hintTimer = setInterval(function(){
+          Object.keys(padEls).forEach(function(k){ padEls[k].classList.remove("hintpulse"); });
+          var el = padEls[hintOrder[hintStep % hintOrder.length]];
+          if (el) el.classList.add("hintpulse");
+          hintStep++;
+        }, 900);
+      }
+      function stopHintPulse(){
+        if (hintTimer) clearInterval(hintTimer);
+        hintTimer = null;
+        Object.keys(padEls).forEach(function(k){ padEls[k].classList.remove("hintpulse"); });
+      }
+      startHintPulse();
+
+      /* ============ Demo ============ */
+      var demoTimers = [], demoPlaying = false;
+      var btnDemo = document.getElementById("btn-demo");
+      /* [padIndex, beatsFromStart] at 116 BPM sixteenth grid — a two-bar groove */
+      var DEMO = [
+        [0,0],[3,1],[5,2],[4,3],[1,4],[3,5],[6,6],[7,7],
+        [0,8],[2,9],[5,10],[4,11],[3,12],[5,13],[6,14],[7,15],
+        [7,16],[6,17],[5,18],[4,19],[3,20],[2,21],[1,22],[0,23],
+        [0,24],[3,26],[5,28],[7,30],[6,31]
+      ];
+      function stopDemo(){
+        demoTimers.forEach(clearTimeout); demoTimers = [];
+        demoPlaying = false;
+        btnDemo.classList.remove("active-amber");
+        btnDemo.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg> Demo';
+      }
+      function playDemo(){
+        if (demoPlaying){ stopDemo(); setMsg(null, "Demo detenida. Toca los pads cuando quieras."); return; }
+        if (!ensureAudio()) return;
+        stopGame(true);
+        demoPlaying = true;
+        btnDemo.classList.add("active-amber");
+        btnDemo.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> Detener';
+        setMsg("Escuchando la demo…", "Fíjate: solo suenan los pads de brazos y piernas. Al terminar, tócalos tú.");
+        var stepMs = 60000 / 116 / 2; /* eighth notes */
+        DEMO.forEach(function(ev){
+          var t = setTimeout(function(){
+            hitPad(ev[0], { fromPlayback:true, keepMsg:true });
+          }, ev[1] * stepMs);
+          demoTimers.push(t);
+        });
+        var end = setTimeout(function(){
+          stopDemo();
+          setMsg("¡Tu turno!", "La demo terminó. Golpea los pads y crea tu propio ritmo.");
+        }, 32 * stepMs + 500);
+        demoTimers.push(end);
+      }
+      btnDemo.addEventListener("click", playDemo);
+      document.getElementById("cta-demo").addEventListener("click", function(){
+        document.getElementById("instrumento").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+        setTimeout(playDemo, reduced ? 60 : 450);
+      });
+      document.getElementById("cta-play").addEventListener("click", function(){
+        ensureAudio();
+      });
+
+      /* ============ Game: Sigue el ritmo ============ */
+      var btnGame = document.getElementById("btn-game");
+      var progressEl = document.getElementById("game-progress");
+      var progressLabel = document.getElementById("game-progress-label");
+      var game = { mode:"off", seq:[], pos:0, round:0, timers:[] };
+
+      function renderProgress(){
+        progressEl.querySelectorAll("i").forEach(function(n){ n.remove(); });
+        game.seq.forEach(function(_, i){
+          var d = document.createElement("i");
+          if (game.mode === "input"){
+            if (i < game.pos) d.className = "done";
+            else if (i === game.pos) d.className = "next";
+          }
+          progressEl.appendChild(d);
+        });
+        progressLabel.textContent = game.mode === "showing" ? "Escucha y mira…" :
+          game.mode === "input" ? ("Tu turno · ronda " + game.round) : "";
+      }
+      function gameClearTimers(){ game.timers.forEach(clearTimeout); game.timers = []; }
+      function showSequence(){
+        game.mode = "showing"; game.pos = 0; renderProgress();
+        setMsg("Sigue el ritmo · ronda " + game.round, "Escucha la secuencia y memoriza qué pads suenan.");
+        game.seq.forEach(function(idx, i){
+          var t = setTimeout(function(){
+            hitPad(idx, { fromPlayback:true, keepMsg:true });
+            if (i === game.seq.length - 1){
+              var t2 = setTimeout(function(){
+                game.mode = "input"; game.pos = 0; renderProgress();
+                setMsg("¡Tu turno!", "Repite la secuencia golpeando los mismos pads en orden.");
+              }, 620);
+              game.timers.push(t2);
+            }
+          }, 500 + i * 560);
+          game.timers.push(t);
+        });
+      }
+      function startGame(){
+        if (!ensureAudio()) return;
+        stopDemo();
+        game.round = 1;
+        game.seq = [randPad(), randPad(), randPad()];
+        btnGame.classList.add("active");
+        btnGame.setAttribute("aria-pressed", "true");
+        progressEl.classList.add("show");
+        showSequence();
+      }
+      function stopGame(silent){
+        gameClearTimers();
+        game.mode = "off"; game.seq = []; game.pos = 0;
+        btnGame.classList.remove("active");
+        btnGame.setAttribute("aria-pressed", "false");
+        progressEl.classList.remove("show");
+        if (!silent) setMsg(null, "Juego terminado. Modo libre: toca lo que quieras.");
+      }
+      function randPad(){ return Math.floor(Math.random() * PADS.length); }
+      function gameInput(idx){
+        if (idx === game.seq[game.pos]){
+          game.pos++; renderProgress();
+          if (game.pos === game.seq.length){
+            game.mode = "showing";
+            var finishedRound = game.round;
+            game.round++;
+            game.seq.push(randPad());
+            setMsg("¡Muy bien! Ronda " + finishedRound + " completa", "Prepárate: la secuencia crece. Ronda " + game.round + "…");
+            var t = setTimeout(showSequence, 1300);
+            game.timers.push(t);
+          }
+        } else {
+          game.mode = "showing";
+          setMsg("¡Casi! Esa no era la secuencia", "Escucha de nuevo y vuelve a intentarlo.");
+          var t = setTimeout(showSequence, 1400);
+          game.timers.push(t);
+        }
+      }
+      btnGame.addEventListener("click", function(){
+        if (game.mode === "off") startGame(); else stopGame(false);
+      });
+
+      /* ============ Backing track ============ */
+      var btnBacking = document.getElementById("btn-backing");
+      var beatDots = document.getElementById("beat-dots");
+      var beatEls = beatDots.querySelectorAll("i");
+      var backing = { on:false, step:0, nextTime:0, timer:null };
+      var BPM = 104, SPB = 60 / BPM / 2; /* eighth notes */
+      function scheduler(){
+        while (backing.nextTime < actx.currentTime + 0.12){
+          scheduleStep(backing.step, backing.nextTime);
+          backing.nextTime += SPB;
+          backing.step = (backing.step + 1) % 16;
+        }
+      }
+      function scheduleStep(step, t){
+        if (step % 4 === 0) kick(t);
+        if (step % 8 === 4) snare(t);
+        if (step % 2 === 0) hat(t, step % 8 === 6);
+        var delay = Math.max(0, (t - actx.currentTime) * 1000);
+        setTimeout(function(){
+          if (!backing.on) return;
+          var beat = Math.floor(step / 4);
+          beatEls.forEach(function(d, i){ d.classList.toggle("on", i === beat); });
+        }, delay);
+      }
+      function toggleBacking(){
+        if (!backing.on){
+          if (!ensureAudio()) return;
+          backing.on = true; backing.step = 0;
+          backing.nextTime = actx.currentTime + 0.06;
+          backing.timer = setInterval(scheduler, 27);
+          btnBacking.classList.add("active");
+          btnBacking.setAttribute("aria-pressed", "true");
+          beatDots.classList.add("show");
+          setMsg(null, "Acompañamiento activado: toca los pads sobre el ritmo.");
+        } else {
+          backing.on = false;
+          clearInterval(backing.timer);
+          btnBacking.classList.remove("active");
+          btnBacking.setAttribute("aria-pressed", "false");
+          beatDots.classList.remove("show");
+          beatEls.forEach(function(d){ d.classList.remove("on"); });
+          setMsg(null, "Acompañamiento desactivado.");
+        }
+      }
+      btnBacking.addEventListener("click", toggleBacking);
+
+      /* ============ Volume & mute ============ */
+      var volInput = document.getElementById("vol");
+      volInput.addEventListener("input", function(){
+        volume = volInput.value / 100;
+        if (actx && !muted) master.gain.setTargetAtTime(volume, actx.currentTime, 0.02);
+      });
+      var btnMute = document.getElementById("btn-mute");
+      var muteLabel = document.getElementById("mute-label");
+      btnMute.addEventListener("click", function(){
+        muted = !muted;
+        btnMute.setAttribute("aria-pressed", muted ? "true" : "false");
+        muteLabel.textContent = muted ? "Silenciado" : "Sonido";
+        if (actx) master.gain.setTargetAtTime(muted ? 0 : volume, actx.currentTime, 0.02);
+        if (actx) soundStateTxt.textContent = muted ? "Silenciado" : "Sonido activo";
+      });
+    })();
+    </script>
+    <script src="https://tally.so/widgets/embed.js"></script>
 </body>
 </html>
